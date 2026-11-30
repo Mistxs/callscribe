@@ -4,6 +4,7 @@ import CallScribeCore
 import Combine
 import Foundation
 import SwiftUI
+import UniformTypeIdentifiers
 
 @MainActor
 final class AppModel: ObservableObject {
@@ -246,7 +247,7 @@ final class AppModel: ObservableObject {
 
     // MARK: - Transcription
 
-    private func transcribeRecording(_ output: RecordingOutput) async {
+    private func transcribeRecording(_ output: RecordingOutput, title: String? = nil) async {
         activity = .transcribing
         progress = 0
         detail = ""
@@ -313,7 +314,7 @@ final class AppModel: ObservableObject {
             )
 
             let metadata = TranscriptMetadata(
-                title: output.title,
+                title: title ?? output.title,
                 date: output.startedAt,
                 duration: data.duration,
                 modelTitle: data.modelVariant,
@@ -355,6 +356,77 @@ final class AppModel: ObservableObject {
         Task {
             await transcribeRecording(output)
         }
+    }
+
+    // MARK: - Existing files
+
+    /// Lets the user pick an already recorded audio or video file and transcribes it
+    /// the same way a fresh recording is transcribed.
+    func chooseFileForTranscription() {
+        guard canStart else { return }
+
+        let panel = NSOpenPanel()
+        panel.title = "Выберите аудио или видео"
+        panel.message = "CallScribe извлечёт из файла аудиодорожку и расшифрует её локально."
+        panel.prompt = "Расшифровать"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.audio, .movie, .audiovisualContent]
+
+        // Run after the menu closes, otherwise the panel can end up behind it.
+        DispatchQueue.main.async { [weak self] in
+            NSApp.activate(ignoringOtherApps: true)
+            guard panel.runModal() == .OK, let url = panel.url else { return }
+            self?.transcribeExternalFile(url)
+        }
+    }
+
+    private func transcribeExternalFile(_ url: URL) {
+        guard canStart else { return }
+        let fileManager = FileManager.default
+        guard fileManager.fileExists(atPath: url.path) else {
+            fail(FileError.notFound(url))
+            return
+        }
+
+        let kind: RecordingKind = ["mov", "mp4", "m4v"].contains(url.pathExtension.lowercased())
+            ? .screen
+            : .call
+        let attributes = try? fileManager.attributesOfItem(atPath: url.path)
+        let date = attributes?[.creationDate] as? Date ?? Date()
+        let output = RecordingOutput(
+            kind: kind,
+            primaryURL: url,
+            microphoneURL: siblingMicrophoneURL(for: url),
+            microphoneOffset: 0,
+            startedAt: date,
+            endedAt: date,
+            warning: nil
+        )
+
+        lastRecordingOutput = output
+        lastRecordingURL = url
+        lastMixedURL = nil
+        recordingKind = kind
+        lastError = nil
+        warning = nil
+        rememberPaths()
+        Log.info("Расшифровка внешнего файла: \(url.path)")
+
+        Task {
+            await transcribeRecording(output, title: url.deletingPathExtension().lastPathComponent)
+        }
+    }
+
+    /// A separate microphone track that belongs to this file, if one exists next to it.
+    private func siblingMicrophoneURL(for url: URL) -> URL? {
+        let candidate = url.deletingPathExtension().appendingPathExtension("mic.m4a")
+        guard candidate.path != url.path,
+              FileManager.default.fileExists(atPath: candidate.path) else {
+            return nil
+        }
+        return candidate
     }
 
     // MARK: - Models
@@ -674,6 +746,17 @@ final class AppModel: ObservableObject {
         alert.addButton(withTitle: "Позже")
         if alert.runModal() == .alertFirstButtonReturn {
             Permissions.openScreenSettings()
+        }
+    }
+}
+
+private enum FileError: LocalizedError {
+    case notFound(URL)
+
+    var errorDescription: String? {
+        switch self {
+        case .notFound(let url):
+            return "Файл не найден: \(url.lastPathComponent)"
         }
     }
 }

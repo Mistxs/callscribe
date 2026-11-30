@@ -43,6 +43,11 @@ struct MenuContent: View {
                 .disabled(!model.canStart)
             }
 
+            Button("Расшифровать файл…") {
+                model.chooseFileForTranscription()
+            }
+            .disabled(!model.canStart)
+
             if model.isBusy && !model.isRecording {
                 Text("Подождите, идёт обработка…")
             }
