@@ -14,7 +14,7 @@ Description: локальная запись звонков и экрана с �
  Аудио, видео и текст не покидают компьютер. Интерфейс — GTK 3 с иконкой
  в системном трее и CLI callscribe-cli.
 Filename: pool/main/c/callscribe/callscribe_1.2.0-1_arm64.deb
-Size: 10492852
-MD5sum: 22963d0707555fee65f5fc3f368012b6
-SHA256: 31342718cb0dcc028a1726a41d924051a542dffd0c3b6493a6791cc44c2b9791
+Size: 10492576
+MD5sum: a01be7af8a7f6d186154f994641cc2b7
+SHA256: 3717d4c6f35937f42be3bbea34be53d2a747e38845b59f26fc5e221cef5f5652
 
