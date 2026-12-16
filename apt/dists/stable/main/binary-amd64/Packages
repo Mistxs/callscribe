@@ -1,0 +1,20 @@
+Package: callscribe
+Version: 1.2.0-1
+Architecture: amd64
+Maintainer: Anatoliy F <mistxs@yandex.ru>
+Installed-Size: 39072
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1, ffmpeg, pulseaudio-utils, gstreamer1.0-tools, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-x, libnotify-bin, xdg-utils, ca-certificates, libgomp1, libstdc++6
+Recommends: gstreamer1.0-pipewire, xdg-desktop-portal, xdg-desktop-portal-gnome | xdg-desktop-portal-kde | xdg-desktop-portal-wlr, pipewire-pulse | pulseaudio
+Section: sound
+Priority: optional
+Homepage: https://github.com/Mistxs/callscribe
+Description: локальная запись звонков и экрана с расшифровкой в текст
+ CallScribe записывает системный звук, микрофон и экран, затем локально
+ расшифровывает речь моделями GigaAM v3 (русский) или Whisper (whisper.cpp).
+ Аудио, видео и текст не покидают компьютер. Интерфейс — GTK 3 с иконкой
+ в системном трее и CLI callscribe-cli.
+Filename: pool/main/c/callscribe/callscribe_1.2.0-1_amd64.deb
+Size: 10921484
+MD5sum: 27d278305a23100cdbb11b43a991b78a
+SHA256: 7f87771e628b26bd63152f5b491a9eba542c72730236b4bd5b9f6223e210d0bc
+

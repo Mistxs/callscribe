@@ -1,0 +1,28 @@
+Origin: CallScribe
+Label: CallScribe
+Suite: stable
+Codename: stable
+Architectures: amd64 arm64
+Components: main
+Date: Wed, 16 Dec 2026 11:09:06 +0000
+Acquire-By-Hash: no
+MD5Sum:
+ c9c8bde2c7911cf92adbcd8d3891eafd     1437 main/binary-amd64/Packages
+ eb6d51764f89485160726f6f04398760      861 main/binary-amd64/Packages.gz
+ 057044d0579450a55e88fbea4f9aa300     1437 main/binary-arm64/Packages
+ 9f070b240e0b2a0fbed3d26fc75fe6e6      860 main/binary-arm64/Packages.gz
+SHA1:
+ eff1ced04f56582fd3a5af26ae45d9bd506ba4f1     1437 main/binary-amd64/Packages
+ 1a08edc86b8b83590fab575b5f1e1426516ac8ba      861 main/binary-amd64/Packages.gz
+ 8921a71702a5c20d2224d9c97dca3bb6a61d643e     1437 main/binary-arm64/Packages
+ 5b4ed532c368ba9b8d5443c8066835ab6cc82d25      860 main/binary-arm64/Packages.gz
+SHA256:
+ 8d7b550e6cc278425cc5e88837f59ccdd35a6b7c8e8a01aaca8f663ebe91c59b     1437 main/binary-amd64/Packages
+ 58cf7bc43ed55fd12e974aa122e1020fe902d2e2b08cfa6333ae04ef88a5eb09      861 main/binary-amd64/Packages.gz
+ 0a4b756d81dc02ef4a99f39934d9186334e8091792288385cbe99025186aa2c5     1437 main/binary-arm64/Packages
+ b5e0ba98fc582839acc87b1d90550da3ad07e25c9c4bab7e6a07db463289096c      860 main/binary-arm64/Packages.gz
+SHA512:
+ fb3253ebccfebdaae0edfc2a6dc7538a4da2ee7cc59ca8e04ef7db20bffe090083759a6fe375d9fee2c92ce3232ddf828490c2633d39a81c11d65b19472d6045     1437 main/binary-amd64/Packages
+ cfb7d9f92db43892c414123722b894fc46e8ce6e141800d698e464286420fdaeeda9376c793d8409c926a1bffdc759f1f187c9f79eee1e17414cae4e5b7853e7      861 main/binary-amd64/Packages.gz
+ 552e1f132098230af2479eedb7f9ef2077bb8275f2db41d0af267a9371b6186fb6f24eeb8efddad6684654e0c4c219351c81ea07cb6d1a5b77f027c765dbdf33     1437 main/binary-arm64/Packages
+ 8b7eed801ab5beb7219bf635f585a2c78b12bf15bc60396f28e052adf27307137382121e75ece17696946d131f95f886bb19b04acd075ef9e7ef313be81f9179      860 main/binary-arm64/Packages.gz
