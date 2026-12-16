@@ -85,7 +85,7 @@ sudo apt install callscribe
 Скачайте `callscribe_<версия>_<arch>.deb` из [Releases](https://github.com/Mistxs/callscribe/releases/latest) и установите (apt сам подтянет зависимости):
 
 ```bash
-sudo apt install ./callscribe_1.1.0-1_amd64.deb
+sudo apt install ./callscribe_1.2.0-1_amd64.deb
 ```
 
 ### Сборка из исходников
