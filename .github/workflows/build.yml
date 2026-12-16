@@ -51,7 +51,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential cmake git curl ca-certificates python3 dpkg-dev dpkg file
+            build-essential cmake git curl ca-certificates python3 dpkg-dev dpkg file ffmpeg
 
       - name: Test Linux core
         run: PYTHONPATH=linux python3 -m unittest discover -s linux/tests -v

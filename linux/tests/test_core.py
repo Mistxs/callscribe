@@ -1,6 +1,7 @@
 import array
 import json
 import math
+import shutil
 import sys
 import tempfile
 import unittest
@@ -128,6 +129,9 @@ class AudioTests(unittest.TestCase):
         self.assertEqual(len(trimmed), 0)
         self.assertEqual(offset, 0.0)
 
+    @unittest.skipUnless(
+        shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg is not installed"
+    )
     def test_decode_and_mix(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
