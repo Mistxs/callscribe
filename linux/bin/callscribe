@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+for candidate in (
+    os.path.join(here, "..", "lib", "callscribe"),
+    os.path.join(here, ".."),
+):
+    candidate = os.path.normpath(candidate)
+    if os.path.isdir(os.path.join(candidate, "callscribe_linux")):
+        sys.path.insert(0, candidate)
+        break
+
+from callscribe_linux.ui import main
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CallScribe
+Comment=Локальная запись звонков и экрана с расшифровкой в текст
+Exec=callscribe
+Icon=callscribe
+Terminal=false
+Categories=AudioVideo;Audio;Recorder;
+Keywords=recording;transcription;audio;screen;whisper;gigaam;запись;расшифровка;
+StartupNotify=true

@@ -34,14 +34,72 @@ jobs:
           name: CallScribe
           path: CallScribe.zip
 
+  linux-build:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake git curl ca-certificates python3 dpkg-dev dpkg file ffmpeg
+
+      - name: Test Linux core
+        run: PYTHONPATH=linux python3 -m unittest discover -s linux/tests -v
+
+      - name: Cache engines
+        uses: actions/cache@v4
+        with:
+          path: linux/.cache
+          key: callscribe-linux-${{ matrix.arch }}-${{ hashFiles('linux/scripts/build-deb.sh', 'linux/scripts/build-whisper.sh', 'linux/scripts/fetch-gigastt.sh') }}
+
+      - name: Build Debian package
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            export CALLSCRIBE_VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          ./linux/scripts/build-deb.sh
+
+      - name: Verify package
+        run: |
+          DEB="$(find dist/linux -maxdepth 1 -name '*.deb' -print -quit)"
+          test -n "$DEB"
+          dpkg-deb -I "$DEB"
+          dpkg-deb -c "$DEB" | grep -q 'usr/bin/callscribe$'
+          dpkg-deb -c "$DEB" | grep -q 'usr/lib/callscribe/bin/whisper-cli$'
+          dpkg-deb -c "$DEB" | grep -q 'usr/lib/callscribe/bin/gigastt$'
+          ls -lh dist/linux
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: callscribe-linux-${{ matrix.arch }}
+          path: dist/linux/*.deb
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, linux-build]
     runs-on: macos-15
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+
+      - name: Download Linux packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: callscribe-linux-*
+          path: artifacts
+          merge-multiple: true
 
       - name: Build release
         run: APP_VERSION="${GITHUB_REF_NAME#v}" ./scripts/build-app.sh
@@ -52,10 +110,66 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          files: CallScribe.zip
+          files: |
+            CallScribe.zip
+            artifacts/*.deb
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: CallScribe-release
           path: CallScribe.zip
+
+  apt-repo:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: linux-build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Linux packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: callscribe-linux-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: Install repository tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev gnupg
+
+      - name: Build APT repository
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          mkdir -p dist/linux
+          find artifacts -name '*.deb' -exec cp {} dist/linux/ \;
+          if [ -n "${APT_GPG_PRIVATE_KEY:-}" ]; then
+            printf '%s' "$APT_GPG_PRIVATE_KEY" > /tmp/apt-key.raw
+            if grep -q "BEGIN PGP" /tmp/apt-key.raw; then
+              cp /tmp/apt-key.raw /tmp/apt-key.asc
+            else
+              base64 -d /tmp/apt-key.raw > /tmp/apt-key.asc
+            fi
+            python3 linux/scripts/make-apt-repo.py dist/linux dist/apt --gpg-key /tmp/apt-key.asc
+            rm -f /tmp/apt-key.raw /tmp/apt-key.asc
+          else
+            python3 linux/scripts/make-apt-repo.py dist/linux dist/apt
+          fi
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/apt
+          destination_dir: apt
+          keep_files: true
+
+      - name: Upload APT repository artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: callscribe-apt-repo
+          path: dist/apt

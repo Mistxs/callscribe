@@ -12,3 +12,11 @@ Models/
 *.mlpackage/
 Resources/icon-1024.png
 Resources/AppIcon.iconset/
+
+# Linux build outputs
+linux/build/
+linux/.cache/
+
+# Python bytecode
+__pycache__/
+*.pyc
